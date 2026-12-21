@@ -1,0 +1,22 @@
+'Log files:
+/Users/kapilmahato/Downloads/portfolio/.npm-cache/_logs/2026-10-27T11_50_38_147Z-debug-0.log
+
+# npm resolution error report
+
+While resolving: ts-jest@29.4.14
+Found: typescript@7.0.2
+node_modules/typescript
+  dev typescript@"^7.0.2" from the root project
+
+Could not resolve dependency:
+peer typescript@">=4.3 <7" from ts-jest@29.4.14
+node_modules/ts-jest
+  dev ts-jest@"^29.4.14" from the root project
+
+Conflicting peer dependency: typescript@6.0.3
+node_modules/typescript
+  peer typescript@">=4.3 <7" from ts-jest@29.4.14
+  node_modules/ts-jest
+    dev ts-jest@"^29.4.14" from the root project
+
+Fix the upstream dependency conflict, or retry this command with --force or --legacy-peer-deps to accept an incorrect (and potentially broken) dependency resolution.

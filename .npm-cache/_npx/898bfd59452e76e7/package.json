@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "@nestjs/skills": "^0.1.4"
+  },
+  "_npx": {
+    "packages": [
+      "@nestjs/skills@latest"
+    ]
+  }
+}

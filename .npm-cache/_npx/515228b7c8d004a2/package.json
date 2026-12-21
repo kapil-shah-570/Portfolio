@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "eslint": "^9.39.5"
+  },
+  "_npx": {
+    "packages": [
+      "eslint"
+    ]
+  }
+}

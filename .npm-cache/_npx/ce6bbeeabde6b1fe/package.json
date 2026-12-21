@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "prisma": "^7.10.1"
+  },
+  "_npx": {
+    "packages": [
+      "prisma@7.10.1"
+    ]
+  }
+}
