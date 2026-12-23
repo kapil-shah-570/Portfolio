@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, BookOpen, GraduationCap, Hammer, Lightbulb, RefreshCw } from 'lucide-react'
+import { ArrowRight, GraduationCap } from 'lucide-react'
 import { serverGet } from '@/lib/api'
 import type { Certificate, Education } from '@/lib/types'
 import { isOngoing, monthsBetween } from '@/lib/format'
@@ -11,13 +11,8 @@ import { ScrollTimeline } from '@/components/visual/ScrollTimeline'
 import { TiltCard } from '@/components/visual/TiltCard'
 import CertificateCard from '@/components/pages/certificates/CertificateCard'
 import EducationCard, { educationPeriod } from './EducationCard'
+import LearningLoop from './LearningLoop'
 
-const principles = [
-  { icon: BookOpen, title: 'Fundamentals first', text: 'Algorithms, data structures and system design: the foundations that make every framework easier to learn.' },
-  { icon: Hammer, title: 'Learn by building', text: 'Every new concept turns into a project, so knowledge becomes working software rather than notes.' },
-  { icon: RefreshCw, title: 'Stay current', text: 'Courses, documentation and certifications keep my skills in step with how the industry actually works.' },
-  { icon: Lightbulb, title: 'Teach to master', text: 'Writing and explaining what I learn is how I find the gaps and close them.' },
-]
 
 export default async function EducationPage() {
   const [education, certificates] = await Promise.all([
@@ -61,6 +56,7 @@ export default async function EducationPage() {
             </div>
           ) : (
             <ScrollTimeline className="xp-timeline edu-timeline">
+              <span className="edu-cap" aria-hidden="true"><GraduationCap size={16} /></span>
               <span className="xp-line" aria-hidden="true" />
               <span className="xp-line-fill" aria-hidden="true" />
               <ol className="xp-list">
@@ -104,18 +100,7 @@ export default async function EducationPage() {
       <section className="sx-section sx-section-tight" aria-labelledby="edu-how-heading">
         <div className="container-x">
           <SectionIntro id="edu-how-heading" kicker="How I learn" title="A learning system, not a one-off degree" />
-          <div className="grid sx-grid sx-grid-4 edu-principles">
-            {principles.map(({ icon: Icon, title, text }, index) => (
-              <TiltCard key={title}>
-                <article className="sx-card" data-reveal>
-                  <span className="edu-step">{String(index + 1).padStart(2, '0')}</span>
-                  <span className="sx-icon"><Icon size={21} aria-hidden="true" /></span>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                </article>
-              </TiltCard>
-            ))}
-          </div>
+          <LearningLoop />
         </div>
       </section>
 

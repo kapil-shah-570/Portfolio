@@ -3,17 +3,28 @@ import type { Skill } from '@/lib/types'
 import { CollectionHero } from '@/components/shared/CollectionHero'
 import { CtaBand } from '@/components/shared/CtaBand'
 import { SectionIntro } from '@/components/shared/SectionIntro'
-import { SkillSphere } from '@/components/visual/SkillSphere'
+import { SkillGlobe, type GlobeWord } from '@/components/visual/SkillGlobe'
 import { TiltCard } from '@/components/visual/TiltCard'
 import ProficiencyChart from './ProficiencyChart'
 import SkillsExplorer from './SkillsExplorer'
 
-const fallbackSphere = ['React', 'Next.js', 'TypeScript', 'Node.js', 'Express', 'MongoDB', 'PostgreSQL', 'Tailwind', 'Flutter', 'Docker', 'AWS', 'Git', 'GSAP', 'Firebase', 'Linux', 'REST']
+const fallbackSphere = ['React', 'JavaScript', 'HTML', 'CSS', 'Redux', 'Kubernetes', 'CI/CD', 'Figma', 'Python', 'Next.js', 'TypeScript', 'Node.js', 'Express', 'MongoDB', 'PostgreSQL', 'Tailwind', 'Flutter', 'Docker', 'AWS', 'Git', 'GSAP', 'Firebase', 'Linux', 'REST']
 
 export default async function SkillsListPage() {
   const skills = await serverGet<Skill[]>('/skills')
   const sorted = [...skills].sort((a, b) => b.level - a.level)
-  const sphereItems = [...new Set([...sorted.map((s) => s.name), ...sorted.flatMap((s) => s.tools ?? []), ...fallbackSphere])]
+  // Globe words: core skills (linked, with their level), then their tools, then common stack words.
+  const globeWords: GlobeWord[] = []
+  const seen = new Set<string>()
+  const addWord = (word: GlobeWord) => {
+    const key = word.label.trim().toLowerCase()
+    if (!key || seen.has(key)) return
+    seen.add(key)
+    globeWords.push(word)
+  }
+  sorted.forEach((skill) => addWord({ label: skill.name, category: skill.category || 'Other', core: true, level: skill.level, href: `/skills/${skill.slug}` }))
+  sorted.forEach((skill) => (skill.tools ?? []).forEach((tool) => addWord({ label: tool, category: skill.category || 'Other' })))
+  fallbackSphere.forEach((label) => addWord({ label, category: 'Stack' }))
   const maxYears = Math.max(0, ...skills.map((s) => s.yearsOfExperience ?? 0))
 
   // Per-category summary: how many skills, average level, the strongest skill.
@@ -47,7 +58,7 @@ export default async function SkillsListPage() {
           { value: String(toolCount), label: 'Tools & libraries' },
           { value: `${maxYears}+`, label: 'Years in practice' },
         ]}
-        visual={<SkillSphere items={sphereItems} />}
+        visual={<SkillGlobe words={globeWords} />}
       />
 
       {skills.length > 0 && (

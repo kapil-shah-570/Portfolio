@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ArrowRight, Mail } from 'lucide-react'
-import { Cube3D } from '@/components/visual/Cube3D'
+import { CtaPortal3D } from '@/components/visual/CtaPortal3D'
 import type { SocialLink } from '@/lib/types'
 
 export function CtaBand({
@@ -50,7 +50,7 @@ export function CtaBand({
             )}
           </div>
           <div className="sx-cta-visual">
-            <Cube3D />
+            <CtaPortal3D />
           </div>
         </div>
       </div>

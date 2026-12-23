@@ -9,6 +9,7 @@ const BOOKS = [
 // Each book rests on the ones below it: its top edge sits at the summed thickness.
 const OFFSETS = BOOKS.map((_, index) => BOOKS.slice(0, index + 1).reduce((sum, book) => sum + book.t, 0));
 const PILE_HEIGHT = OFFSETS[OFFSETS.length - 1];
+const SYMBOLS = ["∑", "π", "{ }", "</>", "λ", "A+", "∫", "01"];
 
 /** A stack of solid books (six faces each) with a graduation cap floating above. */
 export function Books3D({ labels = [] }: { labels?: string[] }) {
@@ -43,6 +44,10 @@ export function Books3D({ labels = [] }: { labels?: string[] }) {
           </div>
         </div>
         <div className="books3d-shadow" />
+        {/* Knowledge symbols drifting up out of the books. */}
+        {SYMBOLS.map((symbol, index) => (
+          <span key={symbol} className="books3d-symbol" style={{ "--i": index, "--x": `${18 + ((index * 37) % 64)}%` } as CSSProperties}>{symbol}</span>
+        ))}
       </div>
     </Scene3D>
   );

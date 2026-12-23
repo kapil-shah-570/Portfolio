@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, type ChangeEvent, type FormEvent } from 'react'
-import { Check, Loader2, Send } from 'lucide-react'
+import { useState, type CSSProperties, type ChangeEvent, type FormEvent } from 'react'
+import { Loader2, Send } from 'lucide-react'
 import { api } from '@/lib/api'
 
 const MESSAGE_LIMIT = 10000
@@ -9,6 +9,8 @@ const TOPICS = ['New project', 'Job opportunity', 'Collaboration', 'Just saying 
 const emptyForm = { name: '', email: '', subject: '', message: '', website: '' }
 
 type Field = keyof typeof emptyForm
+
+const CONFETTI = Array.from({ length: 18 }, (_, index) => index)
 
 export default function ContactForm() {
   const [form, setForm] = useState(emptyForm)
@@ -38,9 +40,15 @@ export default function ContactForm() {
 
   if (status === 'sent') {
     return (
-      <div className="sx-card sx-form ct-form" role="status">
+      <div className="sx-card sx-form ct-form ct-sent" role="status">
+        <span className="ct-confetti" aria-hidden="true">
+          {CONFETTI.map((piece) => <i key={piece} style={{ '--n': piece } as CSSProperties} />)}
+        </span>
         <div className="sx-success">
-          <span className="sx-success-icon"><Check size={26} aria-hidden="true" /></span>
+          <svg className="ct-check" viewBox="0 0 52 52" aria-hidden="true">
+            <circle cx="26" cy="26" r="23" />
+            <path d="m15 27 7 7 15-16" />
+          </svg>
           <h2>Message sent</h2>
           <p>{result}</p>
           <button type="button" className="btn btn-ghost btn-sm mt-2" onClick={() => setStatus('idle')}>
@@ -52,6 +60,13 @@ export default function ContactForm() {
   }
 
   const sending = status === 'sending'
+  // How complete the form is: name, a valid-looking email, and a message of a sentence or more.
+  const checks = [
+    { label: 'Name', done: form.name.trim().length > 1 },
+    { label: 'Email', done: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()) },
+    { label: 'Message', done: form.message.trim().length >= 20 },
+  ]
+  const progress = checks.filter((check) => check.done).length / checks.length
 
   return (
     <form className="sx-card sx-form ct-form" onSubmit={submit}>
@@ -98,14 +113,23 @@ export default function ContactForm() {
         </div>
       </div>
 
+      <div className="ct-meter" style={{ '--p': progress } as CSSProperties}>
+        <div className="ct-meter-bar"><span /></div>
+        <ul>
+          {checks.map((check) => <li key={check.label} className={check.done ? 'is-done' : undefined}>{check.done ? '✓' : '○'} {check.label}</li>)}
+        </ul>
+        <strong>{progress === 1 ? 'Ready to send' : `${Math.round(progress * 100)}% ready`}</strong>
+      </div>
+
       {error && <p role="alert" className="sx-alert">{error}</p>}
 
       <div className="sx-form-footer">
         <p>Your details are only used to reply to you.</p>
-        <button type="submit" disabled={sending} className="btn btn-primary">
+        <button type="submit" disabled={sending} className={`btn btn-primary ct-send${sending ? ' is-sending' : ''}${progress === 1 ? ' is-ready' : ''}`}>
+          <span className="ct-send-plane" aria-hidden="true"><Send size={16} /></span>
           {sending
             ? <><Loader2 size={17} className="animate-spin" aria-hidden="true" /> Sending…</>
-            : <><Send size={16} aria-hidden="true" /> Send message</>}
+            : <>Send message</>}
         </button>
       </div>
     </form>

@@ -52,6 +52,7 @@ export type Project = {
   role?: string
   duration?: string
   completedAt?: string
+  createdAt?: string
   liveUrl?: string
   repoUrl?: string
 }

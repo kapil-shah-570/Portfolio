@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { serverGet } from '@/lib/api'
 import type { Project } from '@/lib/types'
+import { dateRank, formatDate } from '@/lib/format'
 import { CollectionHero } from '@/components/shared/CollectionHero'
 import { CtaBand } from '@/components/shared/CtaBand'
 import { ProjectCarousel3D } from '@/components/visual/ProjectCarousel3D'
@@ -12,6 +13,13 @@ export default async function ProjectsListPage() {
   const projects = await serverGet<Project[]>('/projects')
   const ordered = [...projects.filter((p) => p.featured), ...projects.filter((p) => !p.featured)]
   const spotlight = ordered.find((p) => p.featured)
+  // Newest first: completion date, then when it was added to the CMS.
+  const newest = [...projects].sort((a, b) => dateRank(b.completedAt) - dateRank(a.completedAt) || (b.createdAt ?? '').localeCompare(a.createdAt ?? ''))
+  const latest = newest.slice(0, 4).flatMap((p) => [p.image, ...(p.gallery ?? [])]
+    .filter((src): src is string => Boolean(src?.trim()))
+    .slice(0, 3)
+    .map((src) => ({ src, title: p.title, slug: p.slug, when: p.completedAt ? formatDate(p.completedAt) : undefined })))
+    .slice(0, 8)
   const technologies = new Set(projects.flatMap((p) => [...(p.techStack ?? []), ...(p.tags ?? [])]))
 
   return (
@@ -26,7 +34,7 @@ export default async function ProjectsListPage() {
           { value: String(projects.filter((p) => p.featured).length), label: 'Featured' },
           { value: String(technologies.size), label: 'Technologies' },
         ]}
-        visual={<ProjectCarousel3D projects={ordered.map((p) => ({ slug: p.slug, title: p.title, image: p.image, featured: p.featured }))} />}
+        visual={<ProjectCarousel3D projects={ordered.map((p) => ({ slug: p.slug, title: p.title, image: p.image, featured: p.featured }))} latest={latest} />}
       />
 
       <section className="sx-section sx-section-tight">

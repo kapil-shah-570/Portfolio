@@ -1,10 +1,11 @@
 import Link from 'next/link'
-import { ArrowRight, Award, BookOpenCheck, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowRight, BookOpenCheck, Lock, ShieldCheck, Sparkles } from 'lucide-react'
 import { serverGet } from '@/lib/api'
 import type { Certificate } from '@/lib/types'
+import { formatDate, safeUrl } from '@/lib/format'
 import { CollectionHero } from '@/components/shared/CollectionHero'
 import { CtaBand } from '@/components/shared/CtaBand'
-import { Medal3D } from '@/components/visual/Medal3D'
+import { CertSeal, CertVault3D } from '@/components/visual/CertVault3D'
 import { TiltCard } from '@/components/visual/TiltCard'
 import CertificatesExplorer from './CertificatesExplorer'
 
@@ -33,7 +34,12 @@ export default async function CertificatesListPage() {
           { value: String(issuers.size), label: 'Issuers' },
           { value: String(verifiable || skills.size), label: verifiable ? 'Verifiable online' : 'Skills covered' },
         ]}
-        visual={<Medal3D front="Certified" back="Verified" />}
+        visual={(
+          <CertVault3D
+            total={certificates.length}
+            docs={certificates.map((c) => ({ title: c.title, issuer: c.issuer || 'Independent', date: formatDate(c.date), verified: Boolean(safeUrl(c.credentialUrl)) }))}
+          />
+        )}
       />
 
       <section className="sx-section sx-section-tight">
@@ -41,16 +47,30 @@ export default async function CertificatesListPage() {
           {certificates.length > 0 ? (
             <CertificatesExplorer certificates={certificates} />
           ) : (
-            <div className="cert-empty" data-reveal>
-              <span className="cert-seal cert-empty-seal"><Award size={28} aria-hidden="true" /></span>
-              <h2 className="sx-title !text-3xl">Credentials are being added</h2>
-              <p className="sx-text mx-auto">
-                I am uploading my certificates with their verification links. In the meantime, my skills and projects
-                show what I can do in practice.
-              </p>
-              <div className="sx-hero-actions justify-center">
-                <Link href="/skills" className="btn btn-primary">Explore my skills <ArrowRight size={16} aria-hidden="true" /></Link>
-                <Link href="/projects" className="btn btn-ghost">See my projects</Link>
+            <div className="cd-empty" data-reveal>
+              <div className="cd-empty-slots" aria-hidden="true">
+                {['01', '02', '03'].map((slot) => (
+                  <div key={slot} className="cd-slot">
+                    <span className="cd-slot-lock"><Lock size={15} /></span>
+                    <span className="cd-slot-line is-title" />
+                    <span className="cd-slot-line" />
+                    <span className="cd-slot-line is-short" />
+                    <small>Slot {slot} · being verified</small>
+                    <CertSeal className="cd-slot-seal" />
+                  </div>
+                ))}
+              </div>
+              <div className="cd-empty-copy">
+                <p className="sx-kicker">Credential vault</p>
+                <h2 className="sx-title !text-3xl">Credentials are being added</h2>
+                <p className="sx-text">
+                  I am uploading my certificates together with their official verification links, so each one can be
+                  checked in a click. In the meantime, my skills and projects show what I can do in practice.
+                </p>
+                <div className="sx-hero-actions">
+                  <Link href="/skills" className="btn btn-primary">Explore my skills <ArrowRight size={16} aria-hidden="true" /></Link>
+                  <Link href="/projects" className="btn btn-ghost">See my projects</Link>
+                </div>
               </div>
             </div>
           )}

@@ -189,6 +189,7 @@ export default async function ContactPage() {
         <section className="sx-section sx-section-tight !pt-0" aria-label="Map">
           <div className="container-x">
             <div className="sx-map ct-map" data-reveal>
+              <span className="ct-radar" aria-hidden="true"><i /><i /><i /><b /></span>
               <iframe src={contact.mapEmbed} title={`Map showing ${contact.address ?? 'my location'}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
               {contact.address && (
                 <div className="ct-map-card">

@@ -1,58 +1,69 @@
 import Link from 'next/link'
-import { Award, ShieldCheck } from 'lucide-react'
+import { ArrowUpRight, ShieldCheck } from 'lucide-react'
 import type { Certificate } from '@/lib/types'
 import { formatDate, safeUrl } from '@/lib/format'
+import { CertSeal } from '@/components/visual/CertVault3D'
+
+const monogram = (value: string) => value.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join('').toUpperCase()
 
 /**
- * Flips in 3D on hover or keyboard focus to reveal the credential details.
- * On touch screens (no hover) it stays flat and shows the key details on the front instead.
+ * A certificate shown as a document: ornamental border, issuer monogram, a
+ * holographic seal that shimmers on hover, and a separate "Verify" button that
+ * opens the issuer's verification page. The whole card opens the detail page.
  */
 export default function CertificateCard({ certificate }: { certificate: Certificate }) {
   const issuer = certificate.issuer || 'Independent'
   const date = formatDate(certificate.date)
-  const verifiable = Boolean(safeUrl(certificate.credentialUrl))
+  const verifyUrl = safeUrl(certificate.credentialUrl)
+  const skills = certificate.skills ?? []
 
   return (
-    <Link href={`/certificates/${certificate.slug}`} className="sx-card-link flip-card" aria-label={`${certificate.title}, issued by ${issuer}${date ? `, ${date}` : ''}`}>
-      <div className="flip-card-inner">
-        <article className="sx-card flip-face flip-front">
-          <div className="sx-media cert-media">
-            <div className="cx-badge-row">
-              {verifiable && <span className="cx-badge cx-badge-accent"><ShieldCheck size={11} className="mr-1 inline" aria-hidden="true" />Verifiable</span>}
-            </div>
-            {certificate.image
-              ? <img src={certificate.image} alt="" loading="lazy" />
-              : (
-                <div className="cert-placeholder" aria-hidden="true">
-                  <Award size={30} className="text-[var(--accent-2)]" />
-                  <strong>{certificate.title}</strong>
-                  <span>{issuer}</span>
-                </div>
-              )}
-          </div>
-          <p className="sx-index mt-5">{[issuer, date].filter(Boolean).join(' · ')}</p>
-          <h3 className="!mt-2 line-clamp-2">{certificate.title}</h3>
-          {(certificate.skills?.length ?? 0) > 0 && (
-            <div className="sx-chips cert-touch-only">{certificate.skills?.slice(0, 3).map((skill) => <span key={skill} className="sx-chip">{skill}</span>)}</div>
-          )}
-          <p className="flip-hint" aria-hidden="true">Hover to see details ↻</p>
-          <span className="sx-more cert-touch-only">View certificate →</span>
-        </article>
-        <article className="sx-card flip-face flip-back" aria-hidden="true">
-          <div>
-            <span className="cert-seal"><Award size={22} /></span>
-            <h3 className="line-clamp-2">{certificate.title}</h3>
-            {certificate.description && <p className="line-clamp-4">{certificate.description}</p>}
-            {(certificate.skills?.length ?? 0) > 0 && (
-              <div className="sx-chips">{certificate.skills?.slice(0, 5).map((skill) => <span key={skill} className="sx-chip">{skill}</span>)}</div>
+    <article className="cd-card">
+      {/* Mouse/touch target for the whole card; keyboard and screen-reader users get the title link. */}
+      <Link href={`/certificates/${certificate.slug}`} className="cd-overlay" tabIndex={-1} aria-hidden="true" />
+      <div className="cd-paper">
+        <span className="cd-border" aria-hidden="true" />
+        <span className="cd-sheen" aria-hidden="true" />
+
+        <div className="cd-media">
+          {certificate.image
+            ? <img src={certificate.image} alt="" loading="lazy" />
+            : (
+              <div className="cd-emblem" aria-hidden="true">
+                <span>{monogram(issuer)}</span>
+              </div>
             )}
-          </div>
-          <div>
-            {certificate.credentialId && <p className="sx-index truncate">ID · {certificate.credentialId}</p>}
-            <span className="sx-more">View certificate →</span>
-          </div>
-        </article>
+          {verifyUrl && <span className="cd-verified"><ShieldCheck size={12} aria-hidden="true" /> Verifiable</span>}
+        </div>
+
+        <div className="cd-body">
+          <p className="cd-kicker">Certificate · {issuer}</p>
+          <h3 className="cd-title">
+            <Link href={`/certificates/${certificate.slug}`} className="cd-link">{certificate.title}</Link>
+          </h3>
+          <p className="cd-meta">
+            {date && <span>Issued {date}</span>}
+            {certificate.credentialId && <span className="cd-id">ID {certificate.credentialId}</span>}
+          </p>
+          {skills.length > 0 && (
+            <ul className="cd-skills" aria-label="Skills covered">
+              {skills.slice(0, 3).map((skill) => <li key={skill}>{skill}</li>)}
+              {skills.length > 3 && <li className="is-more">+{skills.length - 3}</li>}
+            </ul>
+          )}
+        </div>
+
+        <CertSeal className="cd-seal" />
       </div>
-    </Link>
+
+      <footer className="cd-footer">
+        <span className="cd-open" aria-hidden="true">View details <ArrowUpRight size={14} /></span>
+        {verifyUrl && (
+          <a className="cd-verify" href={verifyUrl} target="_blank" rel="noopener noreferrer" aria-label={`Verify ${certificate.title} on the issuer's site (opens in a new tab)`}>
+            Verify <ArrowUpRight size={13} aria-hidden="true" />
+          </a>
+        )}
+      </footer>
+    </article>
   )
 }

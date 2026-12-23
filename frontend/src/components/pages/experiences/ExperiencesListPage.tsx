@@ -14,7 +14,11 @@ export default async function ExperiencesListPage() {
     Number(Boolean(b.current)) - Number(Boolean(a.current)) || (b.startDate || '').localeCompare(a.startDate || ''))
   const companies = new Set(experiences.map((e) => e.company))
   const technologies = new Set(experiences.flatMap((e) => e.techStack ?? []))
-  const steps = [...sorted].reverse().slice(-4).map((e) => e.startDate?.slice(0, 4) || e.title)
+  // Oldest first for the staircase: each role is one step up.
+  const chronological = [...experiences].sort((a, b) => (a.startDate || '').localeCompare(b.startDate || ''))
+  const steps = chronological.map((e) => ({ year: e.startDate?.slice(0, 4) || '—', title: e.title, company: e.company }))
+  const now = sorted.find((e) => e.current)
+  const since = chronological.find((e) => /^\d{4}/.test(e.startDate || ''))?.startDate?.slice(0, 4)
 
   return (
     <>
@@ -28,7 +32,7 @@ export default async function ExperiencesListPage() {
           { value: String(companies.size), label: 'Companies' },
           { value: String(technologies.size), label: 'Technologies' },
         ]}
-        visual={<Stairs3D steps={steps} />}
+        visual={<Stairs3D steps={steps} current={now && { year: now.startDate?.slice(0, 4) || '—', title: now.title, company: now.company }} since={since} />}
       />
 
       <section className="sx-section sx-section-tight">

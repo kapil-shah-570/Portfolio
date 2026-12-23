@@ -14,6 +14,12 @@ export function safeUrl(value?: string) {
   return value && /^https?:\/\//i.test(value.trim()) ? value.trim() : undefined
 }
 
+/** A sortable number for "2024-05" / "2024" style dates (0 when there is no usable date). */
+export function dateRank(value?: string) {
+  const date = parseDate(value)
+  return date ? date.year * 12 + date.month : 0
+}
+
 /** Reads "2024-05", "2024-05-01" or a plain year ("2024", taken as January). */
 function parseDate(value?: string) {
   const match = value ? /^(\d{4})(?:-(\d{2}))?(?!\d)/.exec(value.trim()) : null
