@@ -7,14 +7,22 @@ import type { CollectionDefinition, FieldDefinition } from "../lib/collections";
 function initialValue(field: FieldDefinition, value: unknown) {
   if (field.type === "boolean") return Boolean(value ?? field.defaultValue);
   if (field.type === "list") return Array.isArray(value) ? value.join(", ") : "";
+  if (field.type === "lines") return Array.isArray(value) ? value.join("\n") : "";
   return value == null ? String(field.defaultValue ?? "") : String(value);
 }
 
 function formValue(field: FieldDefinition, value: string | boolean) {
   if (field.type === "boolean") return value;
   if (field.type === "list") return String(value).split(",").map((item) => item.trim()).filter(Boolean);
+  // One per line, because image addresses (e.g. Cloudinary links) can contain commas.
+  if (field.type === "lines") return String(value).split("\n").map((item) => item.trim()).filter(Boolean);
   if (field.type === "number") return value === "" ? null : Number(value);
   return value;
+}
+
+function previewSources(value: string | boolean | undefined) {
+  return String(value ?? "").split("\n").map((item) => item.trim())
+    .filter((item) => /^(https?:\/\/|\/(?!\/))/i.test(item)).slice(0, 12);
 }
 
 function makeSlug(value: string) {
@@ -36,7 +44,8 @@ export function RecordForm({
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [slugEdited, setSlugEdited] = useState(false);
+  // Existing records keep their slug when the title changes, so public URLs don't break.
+  const [slugEdited, setSlugEdited] = useState(Boolean(record?.slug));
 
   function update(field: FieldDefinition, value: string | boolean) {
     if (field.key === "slug") setSlugEdited(true);
@@ -65,11 +74,17 @@ export function RecordForm({
     <div className="form-grid">
       {collection.fields.map((field) => <label className={`field ${field.type === "boolean" ? "toggle-field" : ""}`} key={field.key}>
         <span>{field.label}{field.required && <b aria-hidden> *</b>}</span>
-        {field.type === "boolean" ? <input checked={Boolean(values[field.key])} onChange={(event) => update(field, event.target.checked)} type="checkbox" /> :
-          field.type === "textarea" || field.type === "list" ?
-            <textarea required={field.required} rows={field.type === "list" ? 2 : 5} value={String(values[field.key] ?? "")} onChange={(event) => update(field, event.target.value)} placeholder={field.type === "list" ? "Item one, item two, item three" : ""} /> :
+        {field.type === "select" ? <select required={field.required} value={String(values[field.key] ?? "")} onChange={(event) => update(field, event.target.value)}>
+          {field.options?.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </select> : field.type === "boolean" ? <input checked={Boolean(values[field.key])} onChange={(event) => update(field, event.target.checked)} type="checkbox" /> :
+          field.type === "textarea" || field.type === "list" || field.type === "lines" ?
+            <textarea required={field.required} rows={field.type === "list" ? 2 : field.type === "lines" ? 4 : 5} value={String(values[field.key] ?? "")} onChange={(event) => update(field, event.target.value)} placeholder={field.type === "list" ? "Item one, item two, item three" : field.type === "lines" ? "https://…/image-1.jpg\nhttps://…/image-2.jpg" : ""} /> :
             <input required={field.required} type={field.type === "number" ? "number" : field.type === "date" ? "text" : field.type === "url" ? "url" : "text"} inputMode={field.type === "number" ? "numeric" : undefined} value={String(values[field.key] ?? "")} onChange={(event) => update(field, event.target.value)} placeholder={field.key === "slug" ? "auto-generated-from-title" : ""} />}
         {field.hint && <small>{field.hint}</small>}
+        {field.preview && previewSources(values[field.key]).length > 0 && <span className="image-previews">
+          {/* eslint-disable-next-line @next/next/no-img-element -- previews of arbitrary admin-entered addresses */}
+          {previewSources(values[field.key]).map((source, index) => <img key={`${source}-${index}`} src={source} alt="" loading="lazy" />)}
+        </span>}
       </label>)}
     </div>
     {error && <p className="form-error" role="alert">{error}</p>}

@@ -4,6 +4,7 @@ const initialData = require('./initialData');
 module.exports = new MongoCollectionModel({
   name: 'blogs',
   titleField: 'title',
+  publishedField: 'published',
   required: ['title', 'excerpt', 'date'],
   initialRecords: initialData.blogs,
   fields: {

@@ -2,14 +2,39 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { collections } from "../lib/collections";
 import { request } from "../lib/admin-api";
+
+type Theme = "dark" | "light";
+const THEME_CHANGE_EVENT = "portfolio-theme-change";
+
+function readTheme(): Theme {
+  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+}
+
+function subscribeToTheme(onChange: () => void) {
+  window.addEventListener(THEME_CHANGE_EVENT, onChange);
+  return () => window.removeEventListener(THEME_CHANGE_EVENT, onChange);
+}
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [ready, setReady] = useState(false);
+  // The theme is set on <html> by the bootstrap script in layout.tsx before React loads.
+  const theme = useSyncExternalStore(subscribeToTheme, readTheme, (): Theme => "dark");
+
+  function toggleTheme() {
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = nextTheme;
+    try {
+      window.localStorage.setItem("portfolio-theme", nextTheme);
+    } catch {
+      // The selected theme still applies for this page session.
+    }
+    window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+  }
 
   useEffect(() => {
     if (pathname === "/login") return;
@@ -46,6 +71,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <div className="sidebar-bottom">
           <a className="nav-link" href={process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"} target="_blank" rel="noreferrer">↗ <span>View portfolio</span></a>
           <button className="nav-link logout" onClick={() => {
+            setReady(false);
             void request("/api/admin/logout", { method: "POST" })
               .then(() => router.replace("/login"))
               .catch((error: unknown) => {
@@ -56,7 +82,16 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
       <div className="main-column">
-        <header className="topbar"><span>Content management</span><span className="status"><i /> API connected</span></header>
+        <header className="topbar">
+          <span>Content management</span>
+          <div className="topbar-actions">
+            <button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}>
+              <span aria-hidden="true">{theme === "dark" ? "☼" : "◐"}</span>
+              <span>{theme === "dark" ? "Light" : "Dark"}</span>
+            </button>
+            <span className="status"><i /> API connected</span>
+          </div>
+        </header>
         {children}
       </div>
     </div>

@@ -1,4 +1,4 @@
-export type FieldType = "text" | "textarea" | "number" | "boolean" | "date" | "url" | "list";
+export type FieldType = "text" | "textarea" | "number" | "boolean" | "date" | "url" | "list" | "select" | "lines";
 
 export type FieldDefinition = {
   key: string;
@@ -7,6 +7,10 @@ export type FieldDefinition = {
   required?: boolean;
   hint?: string;
   defaultValue?: string | boolean;
+  /** Choices for a "select" field. */
+  options?: Array<{ value: string; label: string }>;
+  /** Show thumbnails of the image address(es) typed in this field. */
+  preview?: boolean;
 };
 
 export type CollectionDefinition = {
@@ -55,9 +59,9 @@ export const collections: CollectionDefinition[] = [
     fields: [
       { key: "title", label: "Project title", required: true }, { key: "slug", label: "Slug", required: true },
       { key: "description", label: "Short description", type: "textarea", required: true }, { key: "longDescription", label: "Full description", type: "textarea" },
-      { key: "image", label: "Cover image URL", type: "url" }, { key: "featured", label: "Feature on home page", type: "boolean" },
+      { key: "image", label: "Cover image URL", type: "url", preview: true, hint: "The first picture on the project card." }, { key: "featured", label: "Feature on home page", type: "boolean" },
       { key: "tags", label: "Tags", type: "list" }, { key: "techStack", label: "Technology stack", type: "list" },
-      { key: "gallery", label: "Gallery image URLs", type: "list" }, { key: "client", label: "Client" }, { key: "role", label: "Your role" },
+      { key: "gallery", label: "More project images", type: "lines", preview: true, hint: "One image address per line. The project card swaps through the cover and these images, and the project page shows them as a gallery." }, { key: "client", label: "Client" }, { key: "role", label: "Your role" },
       { key: "duration", label: "Duration" }, { key: "completedAt", label: "Completed at" },
       { key: "liveUrl", label: "Live project URL", type: "url" }, { key: "repoUrl", label: "Repository URL", type: "url" },
     ],
@@ -82,6 +86,44 @@ export const collections: CollectionDefinition[] = [
       { key: "institution", label: "Institution", required: true }, { key: "location", label: "Location" },
       { key: "startDate", label: "Start date", type: "date", required: true }, { key: "endDate", label: "End date", type: "date" },
       { key: "logo", label: "Institution logo URL", type: "url" }, { key: "description", label: "Description", type: "textarea" },
+    ],
+  },
+  {
+    slug: "photos", label: "Site images", singular: "image", description: "Photos for the home page hero and the about page. Several images on one page swap automatically.", icon: "◐", titleField: "title",
+    fields: [
+      { key: "title", label: "Title", required: true, hint: "Shown on the home hero card, and read aloud to screen-reader users as the image description." }, { key: "slug", label: "Slug", required: true },
+      { key: "image", label: "Image address", required: true, preview: true, hint: "A full link (https://…) or a file in the website's public folder, such as /hero/kapil-at-work.jpg." },
+      {
+        key: "placement", label: "Show on", type: "select", required: true, defaultValue: "home",
+        options: [{ value: "home", label: "Home page hero" }, { value: "about", label: "About page" }],
+      },
+      { key: "kicker", label: "Small label", hint: "Home hero only, e.g. “On the job”." },
+      { key: "text", label: "Caption", hint: "Home hero only, a short line under the title." },
+      { key: "focus", label: "Focus point", hint: "Optional. Which part stays visible when the photo is cropped, e.g. center 25% or top." },
+      { key: "order", label: "Display order", type: "number", hint: "Lower numbers show first." },
+      { key: "published", label: "Show on the website", type: "boolean", defaultValue: true },
+    ],
+  },
+  {
+    slug: "stats", label: "Hero stats", singular: "stat", description: "The numbers on the home and about pages. Pick a live source, or type your own value.", icon: "#", titleField: "label",
+    fields: [
+      { key: "label", label: "Label", required: true, hint: "Shown under the number, e.g. “Clients served”." }, { key: "slug", label: "Slug", required: true },
+      {
+        key: "source", label: "Number comes from", type: "select", required: true, defaultValue: "manual",
+        hint: "Live sources count your real content, so the number updates by itself when you add projects or experience.",
+        options: [
+          { value: "manual", label: "Manual: use the value below" },
+          { value: "experience-years", label: "Years of experience (from Experience dates)" },
+          { value: "projects", label: "Number of projects" },
+          { value: "clients", label: "Number of different clients (from each project’s Client field)" },
+          { value: "skills", label: "Number of skills" },
+          { value: "certificates", label: "Number of certificates" },
+          { value: "blogs", label: "Number of published blog posts" },
+        ],
+      },
+      { key: "value", label: "Value", type: "number", hint: "Used when the source is Manual, e.g. 5 design systems. With a live source it is the fallback if the website can't count." },
+      { key: "suffix", label: "Suffix", hint: "Optional text after the number, such as + or %." },
+      { key: "order", label: "Display order", type: "number", hint: "Lower numbers show first." },
     ],
   },
 ];

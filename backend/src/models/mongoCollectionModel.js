@@ -3,8 +3,9 @@ const path = require('node:path');
 const { mongoose } = require('../services/mongodb');
 
 class MongoCollectionModel {
-  constructor({ name, fields, required, titleField, initialRecords = [] }) {
+  constructor({ name, fields, required, titleField, initialRecords = [], publishedField }) {
     this.name = name;
+    this.publishedField = publishedField;
     this.fields = fields;
     this.required = required;
     this.titleField = titleField;
@@ -157,7 +158,7 @@ class MongoCollectionModel {
     return this.collection.findByIdAndUpdate(
       id,
       { $set: { ...record, updatedAt: new Date().toISOString() } },
-      { new: true, runValidators: true },
+      { returnDocument: 'after', runValidators: true },
     ).lean();
   }
 

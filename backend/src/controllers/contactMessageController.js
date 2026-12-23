@@ -34,6 +34,10 @@ function validateMessage(payload) {
 }
 
 async function create(req, res, next) {
+  // Hidden "website" field: people never see it, bots that fill every input do.
+  if (typeof req.body?.website === 'string' && req.body.website.trim()) {
+    return res.status(201).json({ message: 'Your message has been saved.', emailNotification: 'sent' });
+  }
   const validated = validateMessage(req.body);
   if (typeof validated === 'string') return res.status(400).json({ error: validated });
 

@@ -136,9 +136,23 @@ export type Contact = {
   heading: string
   subheading: string
   email?: string
-  phone?: string
+  phones?: string[]
   address?: string
   officeHours?: string
   socials?: SocialLink[]
   mapEmbed?: string
+}
+
+/** A photo managed in the admin ("Site images") for the home hero or the about page. */
+export type Photo = {
+  _id: string
+  slug: string
+  title: string
+  image: string
+  placement: 'home' | 'about'
+  kicker?: string
+  text?: string
+  focus?: string
+  order?: number
+  published?: boolean
 }

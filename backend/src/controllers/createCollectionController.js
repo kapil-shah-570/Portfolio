@@ -1,8 +1,16 @@
+const { hasAdminSession } = require('../middleware/requireAdminSession');
+
 function createCollectionController(model) {
+  // Records hidden from the public (e.g. unpublished blog drafts) stay visible to a signed-in admin.
+  const isVisible = (req, record) => !model.publishedField
+    || record[model.publishedField] !== false
+    || hasAdminSession(req);
+
   return {
     async list(req, res, next) {
       try {
-        return res.json(await model.list());
+        const records = await model.list();
+        return res.json(records.filter((record) => isVisible(req, record)));
       } catch (error) {
         return next(error);
       }
@@ -10,7 +18,7 @@ function createCollectionController(model) {
     async get(req, res, next) {
       try {
         const record = await model.findById(req.params.id);
-        if (!record) return res.status(404).json({ error: 'Item not found.' });
+        if (!record || !isVisible(req, record)) return res.status(404).json({ error: 'Item not found.' });
         return res.json(record);
       } catch (error) {
         return next(error);
