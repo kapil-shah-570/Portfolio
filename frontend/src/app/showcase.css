@@ -770,3 +770,32 @@
   .cta3d-ring-a { transform: rotateX(72deg); } .cta3d-ring-b { transform: rotateY(68deg); } .cta3d-ring-c { transform: rotateX(-28deg) rotateY(42deg); }
   .cta3d-plane-orbit { transform: rotateX(66deg) rotateZ(40deg); }
 }
+
+/* ---------- Diagonal orbs over the home and about photos ---------- */
+.img-orbs { position: absolute; inset: 0; z-index: 2; overflow: hidden; container-type: size; border-radius: inherit; pointer-events: none; }
+.img-orbs i {
+  --s: 46px; position: absolute; bottom: calc(var(--s) * -1); left: calc(var(--s) * -1); width: var(--s); height: var(--s); border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.75), color-mix(in srgb, var(--accent-2) 55%, transparent) 42%, color-mix(in srgb, var(--accent) 30%, transparent) 72%);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--accent-2) 80%, transparent), 0 0 46px color-mix(in srgb, var(--accent-2) 40%, transparent), inset 0 0 14px rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(2px) saturate(1.4); opacity: 0; animation: img-orb 9s cubic-bezier(.45, .05, .55, .95) infinite;
+}
+.img-orbs i:nth-child(2) { --s: 22px; --off: 18cqw; animation-duration: 7s; animation-delay: -1.2s; }
+.img-orbs i:nth-child(3) { --s: 70px; --off: -14cqw; animation-duration: 11s; animation-delay: -3.5s; border-color: color-mix(in srgb, #ffffff 70%, var(--accent)); background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.6), color-mix(in srgb, var(--accent) 55%, transparent) 45%, color-mix(in srgb, var(--accent) 25%, transparent) 72%); box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 80%, transparent), 0 0 50px color-mix(in srgb, var(--accent) 40%, transparent); }
+.img-orbs i:nth-child(4) { --s: 14px; --off: 30cqw; animation-duration: 6s; animation-delay: -4.4s; }
+.img-orbs i:nth-child(5) { --s: 34px; --off: -26cqw; animation-duration: 8.5s; animation-delay: -6s; }
+.img-orbs i:nth-child(6) { --s: 10px; --off: 6cqw; animation-duration: 5.5s; animation-delay: -2.6s; background: #ffffff; border: 0; box-shadow: 0 0 12px #ffffff, 0 0 24px var(--accent-2); }
+.img-orbs-streak {
+  position: absolute; inset: -50%; background: linear-gradient(135deg, transparent 43%, rgba(255, 255, 255, 0.22) 49%, color-mix(in srgb, var(--accent-2) 35%, transparent) 50%, transparent 57%);
+  animation: img-streak 6.5s ease-in-out infinite; mix-blend-mode: screen;
+}
+/* Each orb travels from the bottom-left corner to the top-right one (cq units = the frame's
+   size); --off shifts its lane sideways so the orbs don't all follow the same line. */
+@keyframes img-orb {
+  0% { opacity: 0; transform: translate(var(--off, 0cqw), 0) scale(0.6); }
+  12% { opacity: 1; }
+  80% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(calc(100cqw + var(--s) * 2 + var(--off, 0cqw)), calc((100cqh + var(--s) * 2) * -1)) scale(1.1); }
+}
+@keyframes img-streak { 0%, 35% { translate: -40% 40%; } 100% { translate: 40% -40%; } }
+@media (prefers-reduced-motion: reduce) { .img-orbs { display: none; } }

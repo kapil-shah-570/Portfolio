@@ -6,6 +6,7 @@ import { SectionIntro } from '@/components/shared/SectionIntro'
 import { CtaBand } from '@/components/shared/CtaBand'
 import { Scene3D } from '@/components/visual/Scene3D'
 import { TiltCard } from '@/components/visual/TiltCard'
+import { ImageOrbs } from '@/components/visual/ImageOrbs'
 import { ImageCycler } from '@/components/visual/ImageCycler'
 import TechnicalSkillsSection from '@/components/pages/home/sections/TechnicalSkillsSection'
 import DevelopmentWorkflow from './sections/DevelopmentWorkflow'
@@ -58,6 +59,7 @@ export default async function AboutPage() {
                   interval={4500}
                   eager
                 />
+                <ImageOrbs />
               </figure>
               {firstStat && (
                 <div className="about3d-badge about3d-badge-a">

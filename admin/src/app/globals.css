@@ -213,3 +213,19 @@ td code { border-radius: 5px; background: #080808; color: #e1e1e1; padding: 4px 
 
 .image-previews { display: flex; flex-wrap: wrap; gap: 8px; }
 .image-previews img { width: 88px; height: 64px; border: 1px solid var(--border); border-radius: 6px; background: var(--background); object-fit: cover; }
+
+/* Image upload / pick tools under image fields */
+.field > label { color: #d0d0d0; }
+.field > label b { color: #ffffff; }
+.image-tools { display: grid; gap: 8px; }
+.image-drop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border: 1px dashed var(--border); border-radius: 8px; padding: 10px; transition: border-color 0.15s ease, background-color 0.15s ease; }
+.image-drop.is-dragging { border-color: #ffffff; background: rgba(255, 255, 255, 0.06); }
+.image-drop.is-busy { opacity: 0.7; }
+.image-drop small { flex-basis: 100%; color: #9a9a9a; font-weight: 400; }
+.image-status { color: #9a9a9a; font-size: 12px; font-weight: 400; }
+.image-library { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+.image-library button { display: grid; gap: 4px; border: 1px solid var(--border); border-radius: 6px; background: var(--background); color: var(--text); padding: 4px; text-align: left; cursor: pointer; }
+.image-library button:hover, .image-library button:focus-visible { border-color: #ffffff; outline: none; }
+.image-library button.is-chosen { border-color: #ffffff; box-shadow: 0 0 0 1px #ffffff; }
+.image-library img { width: 100%; height: 72px; border-radius: 4px; object-fit: cover; }
+.image-library span { overflow: hidden; font-size: 10px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }

@@ -65,3 +65,38 @@ export async function downloadFile(path: string, filename: string): Promise<void
 export function collectionPath(collection: CollectionDefinition) {
   return `/api/${collection.slug}`;
 }
+
+export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+
+/** Addresses like /hero/me.jpg live on the website, not the admin, so previews load them from there. */
+export function previewUrl(source: string) {
+  return source.startsWith("/") && !source.startsWith("//") ? `${siteUrl}${source}` : source;
+}
+
+/** Uploads an image file to the API, which stores it and returns its public address. */
+export async function uploadImage(file: Blob, name: string): Promise<{ url: string }> {
+  let response: Response;
+  try {
+    response = await fetch(`${apiUrl}/api/media`, {
+      method: "POST",
+      body: file,
+      headers: { "Content-Type": file.type || "application/octet-stream", "X-File-Name": encodeURIComponent(name) },
+      credentials: "include",
+      cache: "no-store",
+    });
+  } catch {
+    throw new ApiError(`Could not reach the API at ${apiUrl}. Check that the backend is running.`, 0);
+  }
+  const result = await response.json().catch(() => ({})) as { error?: string; url?: string };
+  if (response.status === 401 && typeof window !== "undefined") window.dispatchEvent(new Event("admin-session-expired"));
+  if (!response.ok || !result.url) throw new ApiError(result.error ?? `Upload failed (${response.status}).`, response.status);
+  return { url: result.url };
+}
+
+/** The image files in the website's public folder (served by the website's /api/site-images). */
+export async function listSiteImages(): Promise<string[]> {
+  const response = await fetch(`${siteUrl}/api/site-images`, { cache: "no-store" });
+  if (!response.ok) throw new Error(`Could not load the website's images (${response.status}).`);
+  const result = await response.json() as { images?: unknown };
+  return Array.isArray(result.images) ? result.images.filter((item): item is string => typeof item === "string") : [];
+}

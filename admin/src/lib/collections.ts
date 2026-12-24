@@ -11,6 +11,8 @@ export type FieldDefinition = {
   options?: Array<{ value: string; label: string }>;
   /** Show thumbnails of the image address(es) typed in this field. */
   preview?: boolean;
+  /** Adds "Upload from computer" and "Choose from website images" under the field. */
+  upload?: boolean;
 };
 
 export type CollectionDefinition = {
@@ -59,9 +61,9 @@ export const collections: CollectionDefinition[] = [
     fields: [
       { key: "title", label: "Project title", required: true }, { key: "slug", label: "Slug", required: true },
       { key: "description", label: "Short description", type: "textarea", required: true }, { key: "longDescription", label: "Full description", type: "textarea" },
-      { key: "image", label: "Cover image URL", type: "url", preview: true, hint: "The first picture on the project card." }, { key: "featured", label: "Feature on home page", type: "boolean" },
+      { key: "image", label: "Cover image", preview: true, upload: true, hint: "The first picture on the project card. Upload one, pick a website image, or paste a link." }, { key: "featured", label: "Feature on home page", type: "boolean" },
       { key: "tags", label: "Tags", type: "list" }, { key: "techStack", label: "Technology stack", type: "list" },
-      { key: "gallery", label: "More project images", type: "lines", preview: true, hint: "One image address per line. The project card swaps through the cover and these images, and the project page shows them as a gallery." }, { key: "client", label: "Client" }, { key: "role", label: "Your role" },
+      { key: "gallery", label: "More project images", type: "lines", preview: true, upload: true, hint: "One image address per line; uploads are added as new lines. The project card swaps through the cover and these images, and the project page shows them as a gallery." }, { key: "client", label: "Client" }, { key: "role", label: "Your role" },
       { key: "duration", label: "Duration" }, { key: "completedAt", label: "Completed at" },
       { key: "liveUrl", label: "Live project URL", type: "url" }, { key: "repoUrl", label: "Repository URL", type: "url" },
     ],
@@ -92,7 +94,7 @@ export const collections: CollectionDefinition[] = [
     slug: "photos", label: "Site images", singular: "image", description: "Photos for the home page hero and the about page. Several images on one page swap automatically.", icon: "◐", titleField: "title",
     fields: [
       { key: "title", label: "Title", required: true, hint: "Shown on the home hero card, and read aloud to screen-reader users as the image description." }, { key: "slug", label: "Slug", required: true },
-      { key: "image", label: "Image address", required: true, preview: true, hint: "A full link (https://…) or a file in the website's public folder, such as /hero/kapil-at-work.jpg." },
+      { key: "image", label: "Image", required: true, preview: true, upload: true, hint: "Upload a photo from your computer, pick one of the website's images, or type a full link (https://…) or a public-folder path such as /hero/kapil-at-work.jpg." },
       {
         key: "placement", label: "Show on", type: "select", required: true, defaultValue: "home",
         options: [{ value: "home", label: "Home page hero" }, { value: "about", label: "About page" }],

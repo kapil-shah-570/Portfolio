@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import type { AdminRecord } from "../lib/admin-api";
+import { previewUrl, type AdminRecord } from "../lib/admin-api";
+import { ImageTools } from "./ImageTools";
 import type { CollectionDefinition, FieldDefinition } from "../lib/collections";
 
 function initialValue(field: FieldDefinition, value: unknown) {
@@ -72,20 +73,26 @@ export function RecordForm({
 
   return <form className="record-form" onSubmit={submit}>
     <div className="form-grid">
-      {collection.fields.map((field) => <label className={`field ${field.type === "boolean" ? "toggle-field" : ""}`} key={field.key}>
-        <span>{field.label}{field.required && <b aria-hidden> *</b>}</span>
+      {collection.fields.map((field) => {
+        // Fields with upload tools contain buttons, so they use a div with an explicit label.
+        const Wrapper = field.upload ? "div" : "label";
+        const id = `field-${field.key}`;
+        return <Wrapper className={`field ${field.type === "boolean" ? "toggle-field" : ""}`} key={field.key}>
+        {field.upload ? <label htmlFor={id}>{field.label}{field.required && <b aria-hidden> *</b>}</label> : <span>{field.label}{field.required && <b aria-hidden> *</b>}</span>}
         {field.type === "select" ? <select required={field.required} value={String(values[field.key] ?? "")} onChange={(event) => update(field, event.target.value)}>
           {field.options?.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select> : field.type === "boolean" ? <input checked={Boolean(values[field.key])} onChange={(event) => update(field, event.target.checked)} type="checkbox" /> :
           field.type === "textarea" || field.type === "list" || field.type === "lines" ?
-            <textarea required={field.required} rows={field.type === "list" ? 2 : field.type === "lines" ? 4 : 5} value={String(values[field.key] ?? "")} onChange={(event) => update(field, event.target.value)} placeholder={field.type === "list" ? "Item one, item two, item three" : field.type === "lines" ? "https://…/image-1.jpg\nhttps://…/image-2.jpg" : ""} /> :
-            <input required={field.required} type={field.type === "number" ? "number" : field.type === "date" ? "text" : field.type === "url" ? "url" : "text"} inputMode={field.type === "number" ? "numeric" : undefined} value={String(values[field.key] ?? "")} onChange={(event) => update(field, event.target.value)} placeholder={field.key === "slug" ? "auto-generated-from-title" : ""} />}
+            <textarea id={id} required={field.required} rows={field.type === "list" ? 2 : field.type === "lines" ? 4 : 5} value={String(values[field.key] ?? "")} onChange={(event) => update(field, event.target.value)} placeholder={field.type === "list" ? "Item one, item two, item three" : field.type === "lines" ? "https://…/image-1.jpg\nhttps://…/image-2.jpg" : ""} /> :
+            <input id={id} required={field.required} type={field.type === "number" ? "number" : field.type === "date" ? "text" : field.type === "url" ? "url" : "text"} inputMode={field.type === "number" ? "numeric" : undefined} value={String(values[field.key] ?? "")} onChange={(event) => update(field, event.target.value)} placeholder={field.key === "slug" ? "auto-generated-from-title" : ""} />}
         {field.hint && <small>{field.hint}</small>}
         {field.preview && previewSources(values[field.key]).length > 0 && <span className="image-previews">
           {/* eslint-disable-next-line @next/next/no-img-element -- previews of arbitrary admin-entered addresses */}
-          {previewSources(values[field.key]).map((source, index) => <img key={`${source}-${index}`} src={source} alt="" loading="lazy" />)}
+          {previewSources(values[field.key]).map((source, index) => <img key={`${source}-${index}`} src={previewUrl(source)} alt="" loading="lazy" />)}
         </span>}
-      </label>)}
+        {field.upload && <ImageTools value={String(values[field.key] ?? "")} multiple={field.type === "lines"} onChange={(next) => update(field, next)} />}
+      </Wrapper>;
+      })}
     </div>
     {error && <p className="form-error" role="alert">{error}</p>}
     <div className="form-actions"><button className="button secondary" disabled={busy} type="button" onClick={() => window.history.back()}>Cancel</button><button className="button primary" disabled={busy}>{busy ? "Saving…" : "Save changes"}</button></div>

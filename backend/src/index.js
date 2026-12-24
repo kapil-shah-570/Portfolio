@@ -14,6 +14,7 @@ const projectRoutes = require('./routes/projectRoutes');
 const skillRoutes = require('./routes/skillRoutes');
 const statRoutes = require('./routes/statRoutes');
 const photoRoutes = require('./routes/photoRoutes');
+const mediaRoutes = require('./routes/mediaRoutes');
 const collections = [
   require('./models/blogModel'),
   require('./models/certificateModel'),
@@ -53,7 +54,7 @@ app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 
 app.get('/', (req, res) => {
-  res.json({ message: 'Portfolio API is running', resources: ['/api/blogs', '/api/certificates', '/api/skills', '/api/projects', '/api/experiences', '/api/educations', '/api/stats', '/api/photos', '/api/messages'] });
+  res.json({ message: 'Portfolio API is running', resources: ['/api/blogs', '/api/certificates', '/api/skills', '/api/projects', '/api/experiences', '/api/educations', '/api/stats', '/api/photos', '/api/media', '/api/messages'] });
 });
 app.get('/api/health', (req, res) => {
   const connected = mongoose.connection.readyState === 1;
@@ -89,6 +90,7 @@ app.use('/api/experiences', experienceRoutes);
 app.use('/api/educations', educationRoutes);
 app.use('/api/stats', statRoutes);
 app.use('/api/photos', photoRoutes);
+app.use('/api/media', mediaRoutes);
 
 app.use((req, res) => res.status(404).json({ error: 'API endpoint not found.' }));
 app.use((error, req, res, next) => {

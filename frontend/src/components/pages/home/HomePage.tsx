@@ -36,7 +36,6 @@ export default async function HomePage() {
 
   // Featured projects first; fall back to the most recent ones so the section is never empty.
   const featured = [...projects.filter((p) => p.featured), ...projects.filter((p) => !p.featured)].slice(0, 3)
-  const heroProjects = projects.filter((project) => Boolean(project.image))
     .sort((left, right) => Number(Boolean(right.featured)) - Number(Boolean(left.featured)))
   const latest = blogs.filter((b) => b.published !== false).slice(0, 3)
   const recentExp = experiences.slice(0, 3)
@@ -82,7 +81,7 @@ export default async function HomePage() {
             </dl>
           </div>
 
-          <HeroVisual projects={heroProjects} photos={photos} />
+          <HeroVisual photos={photos} />
         </div>
       </section>
 
